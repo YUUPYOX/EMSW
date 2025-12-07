@@ -1,0 +1,75 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+int maxPeople = 20;
+int currentPeople = 0;
+
+#define LED_GREEN 8
+#define LED_YELLOW 9
+#define LED_RED 10
+
+#define SW420_PIN 2   // цифровой вход датчика
+
+int lastState = LOW;
+unsigned long lastDebounce = 0;
+const unsigned long debounceDelay = 200; // задержка защиты от дребезга
+
+void setup() {
+  lcd.init();
+  lcd.backlight();
+
+  pinMode(LED_GREEN, OUTPUT);
+  pinMode(LED_YELLOW, OUTPUT);
+  pinMode(LED_RED, OUTPUT);
+
+  pinMode(SW420_PIN, INPUT);
+}
+
+void loop() {
+  int state = digitalRead(SW420_PIN);
+
+  if (state == HIGH && lastState == LOW) {
+    if (millis() - lastDebounce > debounceDelay) {
+
+      if (currentPeople < maxPeople) {
+        currentPeople++;    // каждый удар = +1 человек
+      }
+
+      lastDebounce = millis();
+    }
+  }
+
+  lastState = state;
+
+  float occupancy = (float)currentPeople / maxPeople * 100.0;
+
+  if (occupancy < 40) {
+    digitalWrite(LED_GREEN, HIGH);
+    digitalWrite(LED_YELLOW, LOW);
+    digitalWrite(LED_RED, LOW);
+  }
+  else if (occupancy < 75) {
+    digitalWrite(LED_GREEN, LOW);
+    digitalWrite(LED_YELLOW, HIGH);
+    digitalWrite(LED_RED, LOW);
+  }
+  else {
+    digitalWrite(LED_GREEN, LOW);
+    digitalWrite(LED_YELLOW, LOW);
+    digitalWrite(LED_RED, HIGH);
+  }
+
+  lcd.setCursor(0, 0);
+  lcd.print("People: ");
+  lcd.print(currentPeople);
+  lcd.print("   ");
+
+  lcd.setCursor(0, 1);
+  lcd.print("Load: ");
+  lcd.print((int)occupancy);
+  lcd.print("%   ");
+
+  delay(50);
+}
