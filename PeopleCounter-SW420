@@ -10,11 +10,11 @@ int currentPeople = 0;
 #define LED_YELLOW 9
 #define LED_RED 10
 
-#define SW420_PIN 2   // цифровой вход датчика
+#define SW420_PIN 2   
 
 int lastState = LOW;
 unsigned long lastDebounce = 0;
-const unsigned long debounceDelay = 200; // задержка защиты от дребезга
+const unsigned long debounceDelay = 200; 
 
 void setup() {
   lcd.init();
@@ -34,7 +34,7 @@ void loop() {
     if (millis() - lastDebounce > debounceDelay) {
 
       if (currentPeople < maxPeople) {
-        currentPeople++;    // каждый удар = +1 человек
+        currentPeople++;   
       }
 
       lastDebounce = millis();
